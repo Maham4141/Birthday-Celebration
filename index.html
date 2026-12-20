@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Triple Birthday Celebration | Javaid Family</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0a192f;
+      --navy-light: #112240;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-dark: #996515;
+      --white: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #172a46 0%, var(--navy) 70%, #050c17 100%);
+      color: var(--white);
+      font-family: 'Montserrat', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, var(--gold-light), transparent),
+        radial-gradient(2px 2px at 40px 70px, #fff, transparent),
+        radial-gradient(1.5px 1.5px at 90px 40px, var(--gold), transparent),
+        radial-gradient(2px 2px at 160px 120px, var(--gold-light), transparent);
+      background-size: 200px 200px;
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    /* ---------- ENVELOPE SCREEN ---------- */
+    #envelope-stage {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    #envelope-stage.hidden {
+      opacity: 0;
+      transform: scale(0.85) translateY(30px);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .tap-hint {
+      font-family: 'Cinzel', serif;
+      color: var(--gold-light);
+      letter-spacing: 2px;
+      font-size: 1.1rem;
+      text-align: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.04); }
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 320px;
+      height: 210px;
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-6px);
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #13284a;
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px rgba(212, 175, 55, 0.2);
+    }
+
+    .letter-peek {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 10px;
+      height: 170px;
+      background: linear-gradient(135deg, var(--gold-light), #e6c667);
+      border-radius: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--navy);
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-front::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      border-left: 158px solid #163059;
+      border-right: 158px solid #163059;
+      border-top: 105px solid transparent;
+      border-bottom: 103px solid #102444;
+      border-radius: 0 0 4px 4px;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 158px solid transparent;
+      border-right: 158px solid transparent;
+      border-top: 118px solid #1c3b6e;
+      transform-origin: top;
+      transition: transform 0.7s ease, z-index 0.2s 0.3s;
+      z-index: 4;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe699, var(--gold), var(--gold-dark));
+      border: 2px solid #fff3c4;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 1.2rem;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    .envelope-wrapper.open .letter-peek {
+      transform: translateY(-95px);
+    }
+
+    /* ---------- REALISTIC BALLOONS LAYER ---------- */
+    #balloon-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .balloon-item {
+      position: absolute;
+      bottom: -260px;
+      width: var(--size, 130px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.45));
+      animation: realisticFloat var(--duration, 5.5s) cubic-bezier(0.25, 0.8, 0.35, 1) var(--delay, 0s) forwards;
+    }
+
+    .balloon-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .balloon-string {
+      width: 2px;
+      height: var(--string-len, 135px);
+      margin-top: -2px;
+      background: linear-gradient(to bottom, rgba(243, 229, 171, 0.85), rgba(243, 229, 171, 0.12));
+      border-radius: 999px;
+      transform-origin: top center;
+      animation: stringWave 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes stringWave {
+      0% { transform: rotate(-6deg); }
+      100% { transform: rotate(7deg); }
+    }
+
+    @keyframes realisticFloat {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot-start, -5deg)) scale(0.86);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      50% {
+        transform: translate3d(var(--sway, 36px), -68vh, 0) rotate(var(--rot-mid, 6deg)) scale(1.03);
+        opacity: 1;
+      }
+      88% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(calc(var(--sway, 36px) * -0.7), -145vh, 0) rotate(var(--rot-end, -4deg)) scale(1.06);
+        opacity: 0;
+      }
+    }
+
+    /* ---------- INVITATION CARD ---------- */
+    #invitation-card {
+      position: relative;
+      z-index: 15;
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(160deg, rgba(17, 34, 64, 0.96) 0%, rgba(10, 25, 47, 0.99) 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      padding: 36px 26px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(212, 175, 55, 0.25);
+      display: none;
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+    }
+
+    #invitation-card.show {
+      display: block;
+      animation: cardReveal 0.8s ease forwards;
+    }
+
+    @keyframes cardReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .phase {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .phase.active {
+      display: block;
+    }
+
+    .phase.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+    }
+
+    .divider {
+      height: 1px;
+      width: 65%;
+      margin: 20px auto;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .star-box {
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 26px 18px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(212, 175, 55, 0.03));
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.16);
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-dark));
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      padding: 5px 16px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .big-one {
+      font-family: 'Cinzel', serif;
+      font-size: 3.3rem;
+      line-height: 1;
+      background: linear-gradient(to bottom, #fff3c4, var(--gold), #b8860b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 6px 0;
+    }
+
+    .star-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.95rem;
+      color: var(--gold-light);
+      letter-spacing: 1px;
+      margin-top: 8px;
+    }
+
+    .turning-label {
+      font-size: 0.92rem;
+      letter-spacing: 2px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .siblings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .sibling-box {
+      border: 1px solid rgba(212, 175, 55, 0.7);
+      border-radius: 12px;
+      padding: 20px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .sibling-box.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sibling-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.12rem;
+      color: var(--gold-light);
+      margin-bottom: 8px;
+    }
+
+    .sibling-age {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: var(--gold);
+      padding: 4px 12px;
+      border-radius: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .details-box {
+      line-height: 1.75;
+    }
+
+    .date-time {
+      font-family: 'Cinzel', serif;
+      font-size: 1.2rem;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+    }
+
+    .venue-title {
+      font-size: 0.78rem;
+      letter-spacing: 2.2px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+
+    .venue-name {
+      font-family: 'Cinzel', serif;
+      font-size: 1.28rem;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .venue-area {
+      font-size: 0.98rem;
+      color: #e2e8f0;
+    }
+
+    .guest-message {
+      margin: 18px auto 0;
+      padding: 16px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    .host-line {
+      margin-top: 18px;
+      font-size: 0.92rem;
+      color: var(--gold-light);
+      letter-spacing: 0.8px;
+      font-weight: 600;
+    }
+
+    .replay-btn {
+      margin-top: 24px;
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 9px 22px;
+      border-radius: 25px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .replay-btn:hover {
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    @media (max-width: 480px) {
+      .star-name { font-size: 1.5rem; }
+      .siblings-row { grid-template-columns: 1fr; }
+      .envelope-wrapper { transform: scale(0.92); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stars"></div>
+  <div id="balloon-container"></div>
+
+  <!-- Stage 1: Envelope -->
+  <div id="envelope-stage">
+    <p class="tap-hint">You're Invited! Tap the envelope to open</p>
+    <div class="envelope-wrapper" id="envelope" onclick="openInvitation()">
+      <div class="envelope">
+        <div class="letter-peek">Triple Birthday</div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front"></div>
+        <div class="wax-seal">1st</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage 2: Sequential Invitation Card -->
+  <div id="invitation-card">
+    <!-- Phase A: Abdul Ahad (1st Birthday) -->
+    <div class="phase" id="phase-abdul">
+      <p class="card-subtitle">Join Us To Celebrate A Triple Birthday</p>
+      <div class="star-box">
+        <div class="badge">Special 1st Birthday</div>
+        <div class="big-one">1st</div>
+        <h1 class="star-name">Abdul Ahad Javaid</h1>
+        <p class="turning-label">Turning 1 Year Old</p>
+      </div>
+    </div>
+
+    <!-- Phase B: Zumar & M. Hashir -->
+    <div class="phase" id="phase-siblings">
+      <p class="card-subtitle">Also Celebrating With Us</p>
+      <div class="siblings-row">
+        <div class="sibling-box" id="box-zumar">
+          <h2 class="sibling-name">Zumar Javaid</h2>
+          <span class="sibling-age">Turning 7</span>
+        </div>
+        <div class="sibling-box" id="box-hashir">
+          <h2 class="sibling-name">M. Hashir Javaid</h2>
+          <span class="sibling-age">Turning 6</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phase C: Date, Time, Venue, Guest Message & Host -->
+    <div class="phase" id="phase-details">
+      <div class="details-box">
+        <p class="date-time">Thursday, 24th December 2026<br>at 7:00 PM</p>
+        <div class="divider"></div>
+        <p class="venue-title">Venue</p>
+        <p class="venue-name">Quilium Restaurant</p>
+        <p class="venue-area">D-Ground, Faisalabad</p>
+
+        <p class="guest-message">
+          “Your presence, prayers, and warm smiles are the greatest gift for our little ones. Come share an evening of joy, laughter, and blessings as we celebrate Abdul Ahad’s milestone first year alongside Zumar and Hashir.”
+        </p>
+
+        <p class="host-line">Warmly Invited By:<br>Muhammad Javaid Bhatti &amp; Family</p>
+        <button class="replay-btn" onclick="replayExperience()">Replay Invitation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timeouts = [];
+    let isRunning = false;
+
+    const BALLOON_PALETTES = [
+      { id: 'gold', hi: '#fff4c2', mid: '#d4af37', lo: '#7a570b', knot: '#9e7416' },
+      { id: 'navy', hi: '#4b83c4', mid: '#173869', lo: '#071224', knot: '#10284d' },
+      { id: 'pearl', hi: '#ffffff', mid: '#f3e5ab', lo: '#b59449', knot: '#c9a95e' },
+      { id: 'royal', hi: '#7cb5ff', mid: '#1d4ed8', lo: '#0d235e', knot: '#15368c' }
+    ];
+
+    function clearTimers() {
+      timeouts.forEach(id => clearTimeout(id));
+      timeouts = [];
+    }
+
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      timeouts.push(id);
+    }
+
+    function createBalloonSVG(palette, uid) {
+      return `
+        <svg class="balloon-svg" viewBox="0 0 140 175" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="grad-${palette.id}-${uid}" cx="35%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="${palette.hi}" />
+              <stop offset="45%" stop-color="${palette.mid}" />
+              <stop offset="100%" stop-color="${palette.lo}" />
+            </radialGradient>
+          </defs>
+          <path
+            d="M70 6 C112 6 134 38 134 76 C134 118 96 146 76 158 L64 158 C44 146 6 118 6 76 C6 38 28 6 70 6 Z"
+            fill="url(#grad-${palette.id}-${uid})"
+          />
+          <ellipse cx="44" cy="42" rx="13" ry="25" transform="rotate(-24 44 42)" fill="rgba(255,255,255,0.36)" />
+          <circle cx="34" cy="68" r="4" fill="rgba(255,255,255,0.25)" />
+          <polygon points="62,158 78,158 73,169 67,169" fill="${palette.knot}" />
+        </svg>
+      `;
+    }
+
+    function releaseRealisticBalloons(total = 36) {
+      const container = document.getElementById('balloon-container');
+      container.innerHTML = '';
+
+      let maxEndTime = 0;
+
+      for (let i = 0; i < total; i++) {
+        const palette = BALLOON_PALETTES[i % BALLOON_PALETTES.length];
+        const size = Math.round(115 + Math.random() * 85); // 115px - 200px (large, realistic)
+        const left = (i / total) * 92 + (Math.random() * 6 - 3);
+        const duration = +(4.2 + Math.random() * 2.1).toFixed(2);
+        const delay = +(Math.random() * 1.4).toFixed(2);
+        const sway = Math.round(Math.random() * 90 - 45);
+        const stringLen = Math.round(120 + Math.random() * 75);
+
+        const el = document.createElement('div');
+        el.className = 'balloon-item';
+        el.style.left = `${Math.max(0, Math.min(90, left))}vw`;
+        el.style.setProperty('--size', `${size}px`);
+        el.style.setProperty('--duration', `${duration}s`);
+        el.style.setProperty('--delay', `${delay}s`);
+        el.style.setProperty('--sway', `${sway}px`);
+        el.style.setProperty('--string-len', `${stringLen}px`);
+        el.style.setProperty('--rot-start', `${Math.round(Math.random() * 14 - 7)}deg`);
+        el.style.setProperty('--rot-mid', `${Math.round(Math.random() * 16 - 8)}deg`);
+        el.style.setProperty('--rot-end', `${Math.round(Math.random() * 12 - 6)}deg`);
+        el.innerHTML = createBalloonSVG(palette, i);
+
+        container.appendChild(el);
+        maxEndTime = Math.max(maxEndTime, (duration + delay) * 1000);
+      }
+
+      return maxEndTime;
+    }
+
+    function showPhase(phaseId) {
+      document.querySelectorAll('.phase').forEach(p => {
+        p.classList.remove('active', 'visible');
+      });
+      const target = document.getElementById(phaseId);
+      target.classList.add('active');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => target.classList.add('visible'));
+      });
+    }
+
+    function openInvitation() {
+      if (isRunning) return;
+      isRunning = true;
+      clearTimers();
+
+      const envelope = document.getElementById('envelope');
+      const stage = document.getElementById('envelope-stage');
+      const card = document.getElementById('invitation-card');
+
+      envelope.classList.add('open');
+
+      // Launch realistic balloons after envelope opens
+      let balloonsDoneAt = 0;
+      schedule(() => {
+        balloonsDoneAt = releaseRealisticBalloons(38);
+      }, 450);
+
+      // Hide envelope while balloons float up
+      schedule(() => {
+        stage.classList.add('hidden');
+      }, 950);
+
+      // Wait until balloons have cleared the screen, then reveal Abdul Ahad first
+      const abdulStart = Math.max(6600, 450 + balloonsDoneAt + 350);
+      schedule(() => {
+        document.getElementById('balloon-container').innerHTML = '';
+        card.classList.add('show');
+        showPhase('phase-abdul');
+      }, abdulStart);
+
+      // Later: Zumar and Hashir
+      const siblingsStart = abdulStart + 3600;
+      schedule(() => {
+        showPhase('phase-siblings');
+        schedule(() => document.getElementById('box-zumar').classList.add('visible'), 180);
+        schedule(() => document.getElementById('box-hashir').classList.add('visible'), 1200);
+      }, siblingsStart);
+
+      // End: Date, time, venue, guest message & host
+      const detailsStart = siblingsStart + 4300;
+      schedule(() => {
+        showPhase('phase-details');
+      }, detailsStart);
+    }
+
+    function replayExperience() {
+      clearTimers();
+      isRunning = false;
+
+      document.getElementById('balloon-container').innerHTML = '';
+      document.getElementById('box-zumar').classList.remove('visible');
+      document.getElementById('box-hashir').classList.remove('visible');
+      document.querySelectorAll('.phase').forEach(p => p.classList.remove('active', 'visible'));
+
+      const card = document.getElementById('invitation-card');
+      card.classList.remove('show');
+
+      const envelope = document.getElementById('envelope');
+      const stage = document.getElementById('envelope-stage');
+      envelope.classList.remove('open');
+      stage.classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
